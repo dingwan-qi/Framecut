@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f0">
+  <title>帧序 Framecut · 短视频剪辑工作台</title>
+  <link rel="icon" type="image/svg+xml" href="/static/icon.svg">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <button class="brand" id="brand" aria-label="返回全部项目"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><b>帧序</b><small>Framecut</small></button>
+    <nav><button class="nav-current" id="nav-home">项目工作台</button><button id="help">使用说明</button></nav>
+    <div class="top-actions"><span class="engine" id="engine">连接中</span><button class="primary" id="new-project">＋ 新建项目</button></div>
+  </header>
+  <main id="app" aria-live="polite"></main>
+  <div id="toast" role="status"></div>
+  <dialog id="modal"><div class="dialog-title"><h2 id="dialog-heading"></h2><button id="close-modal" class="icon" aria-label="关闭">×</button></div><div id="dialog-body"></div></dialog>
+  <script src="/static/app.js" defer></script>
+</body></html>

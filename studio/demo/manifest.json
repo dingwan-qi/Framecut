@@ -1,0 +1,38 @@
+[
+  {
+    "file": "opening.mp4",
+    "name": "展览开场.mp4",
+    "note": "开场 海报 展览 舞台 片头 暖色波纹",
+    "cues": [
+      {
+        "start": 25,
+        "end": 90,
+        "text": "Welcome to the tidal studies exhibition."
+      }
+    ]
+  },
+  {
+    "file": "controls.mp4",
+    "name": "交互演示.mp4",
+    "note": "功能 操作 录屏 控制 台 调整参数 试用 屏幕 screen demo",
+    "cues": [
+      {
+        "start": 25,
+        "end": 102,
+        "text": "Change the amplitude to shape the moving signal."
+      }
+    ]
+  },
+  {
+    "file": "result.mp4",
+    "name": "最终结果.mp4",
+    "note": "结果 输出 完成 作品 动态海报 片尾 结果页 final output result",
+    "cues": [
+      {
+        "start": 25,
+        "end": 92,
+        "text": "This is the final result of our experiment."
+      }
+    ]
+  }
+]
