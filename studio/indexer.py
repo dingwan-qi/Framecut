@@ -1,3 +1,4 @@
+import asyncio
 import math
 import tempfile
 from pathlib import Path
@@ -7,6 +8,27 @@ from . import providers
 from .config import ASR_MODEL, DATA, FPS, LOCAL_ASR, VISION_MODEL
 from .media import ff, key_frame, mono, ocr_languages, ocr_text, parse_srt, stats_audio
 from .store import materialize, publish
+
+
+async def describe_batches(frames, report):
+    """Run at most two vision calls per asset; keep good batches on partial failure."""
+    limit = asyncio.Semaphore(2)
+    batches = [frames[i:i + 4] for i in range(0, len(frames), 4)]
+    completed = 0
+
+    async def run(batch):
+        nonlocal completed
+        async with limit:
+            try:
+                tags = await asyncio.to_thread(providers.describe, batch)
+                result = tags, None
+            except Exception as error:
+                result = {}, type(error).__name__
+            completed += 1
+            report(65 + 25 * completed // len(batches), "理解关键帧内容")
+            return result
+
+    return await asyncio.gather(*(run(batch) for batch in batches))
 
 
 def analyze(asset, report):
@@ -77,15 +99,13 @@ def analyze(asset, report):
             methods.append("OCR " + langs)
         if VISION_MODEL and files:
             ids = list(np.linspace(0, len(files) - 1, min(12, len(files)), dtype=int))
-            for n in range(0, len(ids), 4):
-                report(65 + int(25 * n / max(1, len(ids))), "理解关键帧内容")
-                try:
-                    tags = providers.describe([(int(i), files[i]) for i in ids[n:n + 4]])
-                    for i, descr in tags.items():
-                        samples[i]["description"] = descr
-                except Exception as err:
-                    warnings.append(f"视觉接口未完成（{type(err).__name__}），采用本地索引")
-                    break
+            frames_to_describe = [(int(i), files[i]) for i in ids]
+            report(65, "理解关键帧内容")
+            for tags, error in asyncio.run(describe_batches(frames_to_describe, report)):
+                if error:
+                    warnings.append(f"部分关键帧视觉分析失败（{error}），该批采用本地索引")
+                for i, descr in tags.items():
+                    samples[i]["description"] = descr
             if any(s["description"] for s in samples):
                 methods.append("视觉模型")
     return {"samples": samples, **energy, "methods": methods, "warnings": warnings}, cues
